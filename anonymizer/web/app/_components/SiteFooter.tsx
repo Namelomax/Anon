@@ -8,7 +8,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <nav className="site-footer-links">
-        <Link href={LEGAL_DOCS.offer.href}>Пользовательское соглашение</Link>
+        <Link href={LEGAL_DOCS.offer.href}>Лицензионное соглашение</Link>
         <Link href={LEGAL_DOCS.privacy.href}>Политика обработки персональных данных</Link>
         <Link href="/legal">Правовая информация</Link>
       </nav>
