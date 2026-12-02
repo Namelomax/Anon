@@ -37,7 +37,7 @@ const JSON_LD = {
     "@type": "Organization",
     name: LICENSOR.shortName,
     email: LICENSOR.email,
-    telephone: LICENSOR.phoneHref,
+    telephone: LICENSOR.phone,
   },
 };
 

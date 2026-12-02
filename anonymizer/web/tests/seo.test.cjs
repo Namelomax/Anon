@@ -93,3 +93,37 @@ test('public catalog queries only public plan fields, never account or payment d
   assert.deepEqual(Object.keys(query.select).sort(), ['code', 'maxUsers', 'pagesPerMonth', 'priceKopecks', 'priceYearKopecks', 'title']);
   assert.equal(query.include, undefined);
 });
+
+function renderPublicPage(file) {
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const Link = ({ href, children }) => React.createElement('a', { href }, children);
+  const PublicPage = ({ title, intro, children }) => React.createElement('main', {},
+    React.createElement('h1', {}, title), React.createElement('p', {}, intro), children);
+  const route = load(file, {
+    'next/link': { default: Link },
+    '@/app/_components/PublicPage': { default: PublicPage },
+    '@/lib/seo': seo,
+  });
+  return { html: renderToStaticMarkup(route.default()), metadata: route.metadata };
+}
+
+test('search-focused guides render substantial server HTML with one H1 and unique canonicals', () => {
+  const pages = [
+    ['app/guides/page.tsx', '/guides', 'Как замаскировать персональные данные'],
+    ['app/formats/docx/page.tsx', '/formats/docx', 'Word (DOCX)'],
+    ['app/formats/pdf/page.tsx', '/formats/pdf', 'PDF'],
+    ['app/formats/excel/page.tsx', '/formats/excel', 'Excel (XLSX)'],
+    ['app/guides/pseudonymization-and-ai/page.tsx', '/guides/pseudonymization-and-ai', 'Псевдонимизация данных'],
+  ];
+  for (const [file, path, heading] of pages) {
+    const { html, metadata } = renderPublicPage(file);
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.equal((html.match(/<h1>/g) || []).length, 1, file);
+    assert.ok(html.includes(heading), file);
+    assert.ok((html.match(/<h2>/g) || []).length >= 5, file);
+    assert.ok((html.match(/<h3>/g) || []).length >= 3, file);
+    assert.ok(text.length > 2500, file);
+    assert.equal(metadata.alternates.canonical, `https://example.test${path}`, file);
+  }
+});
