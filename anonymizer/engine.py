@@ -698,8 +698,9 @@ def build_anonymizer(
         use_regex: Include the deterministic regex detectors (contacts + RU
             document numbers). Turn off to test NER/LLM in isolation.
         use_ner: Append an NER detector (names/locations). Loads heavy models.
-        ner_backend: ``"natasha"`` (fast, CPU) or ``"gliner"`` (multilingual,
-            higher recall on Cyrillic / Latin names / streets).
+        ner_backend: ``"natasha"`` (fast, CPU), ``"gliner"`` (multilingual,
+            higher recall on Cyrillic / Latin names / streets), or
+            ``"pii-guard"`` (Russian rules + ruBERT; optional dependency).
         include_org: Natasha-only — also redact organizations.
         gliner_config: Optional :class:`anonymizer.gliner_ner.GLiNERConfig`.
         corporate: Add business detectors (AMOUNT/CONTRACT/DATE/requisites/
@@ -751,6 +752,10 @@ def build_anonymizer(
             from .ner import NatashaDetector
 
             detectors.append(NatashaDetector(include_org=include_org))
+        elif ner_backend == "pii-guard":
+            from .pii_guard_ner import PiiGuardDetector
+
+            detectors.append(PiiGuardDetector())
         else:
             raise ValueError(f"Unknown ner_backend: {ner_backend!r}")
     llm_detector = None

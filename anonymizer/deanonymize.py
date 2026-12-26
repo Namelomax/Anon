@@ -1,11 +1,4 @@
-"""Reverse substitution: put original values back using the mapping. No AI.
-
-This is a deterministic string operation — the inverse of the anonymize step.
-All placeholders are replaced in a single left-to-right pass driven by one
-combined regex, so ``[PERSON_1]`` and ``[PERSON_10]`` never collide and a value
-that itself contains a placeholder-like substring can't trigger a second
-replacement.
-"""
+"""Deterministic restoration of exact and LLM-altered placeholders."""
 
 from __future__ import annotations
 
@@ -14,37 +7,46 @@ import re
 from .mapping import Mapping
 
 
+_PLACEHOLDER_BODY = r"(?P<label>[A-Z_]+)_(?P<number>\d+)"
+_PLACEHOLDER_RE = re.compile(rf"\[{_PLACEHOLDER_BODY}\]", re.IGNORECASE)
+_TOLERANT_RE = re.compile(
+    rf"(?:\[\s*(?:[^\[\]\d_]{{1,80}}?\s+)?|\b){_PLACEHOLDER_BODY}\s*\]?",
+    re.IGNORECASE,
+)
+
+
+def _canonical(label: str, number: str) -> str:
+    return f"[{label.upper()}_{int(number)}]"
+
+
+def _mapping_keys(mapping: Mapping) -> dict[str, str]:
+    result = {}
+    for key in mapping:
+        match = _PLACEHOLDER_RE.fullmatch(key)
+        if match:
+            result[_canonical(match.group("label"), match.group("number"))] = key
+    return result
+
+
 def deanonymize(text: str, mapping: Mapping, *, strict: bool = False) -> str:
-    """Restore original values in anonymized text.
+    """Restore known placeholders, including case, spacing and bracket damage.
 
-    Args:
-        text: Anonymized text containing ``[LABEL_N]`` placeholders.
-        mapping: ``placeholder -> original`` dict produced at anonymize time.
-        strict: If True, raise ``KeyError`` when the text contains a placeholder
-            absent from the mapping. If False (default), unknown placeholders are
-            left untouched.
-
-    Returns:
-        The text with every known placeholder replaced by its original value.
+    A model-added word prefix inside brackets is accepted, for example
+    ``[Mr PERSON_1]``. Unknown type/number pairs remain untouched. Replacement
+    is a single pass, so placeholder-like text inside an original value is not
+    expanded again.
     """
     if not mapping:
         return text
 
-    # Longest keys first so a literal-overlap never shadows another key; the
-    # regex alternation is anchored to the exact placeholder shape regardless.
-    keys = sorted(mapping, key=len, reverse=True)
-    pattern = re.compile("|".join(re.escape(k) for k in keys))
+    keys = _mapping_keys(mapping)
 
-    def repl(m: re.Match[str]) -> str:
-        token = m.group(0)
-        if token not in mapping:  # pragma: no cover - alternation guarantees hit
-            if strict:
-                raise KeyError(token)
-            return token
-        return mapping[token]
+    def repl(match: re.Match[str]) -> str:
+        canonical = _canonical(match.group("label"), match.group("number"))
+        key = keys.get(canonical)
+        return match.group(0) if key is None else mapping[key]
 
-    result = pattern.sub(repl, text)
-
+    result = _TOLERANT_RE.sub(repl, text)
     if strict:
         leftover = find_unknown_placeholders(result, mapping)
         if leftover:
@@ -52,9 +54,12 @@ def deanonymize(text: str, mapping: Mapping, *, strict: bool = False) -> str:
     return result
 
 
-_PLACEHOLDER_RE = re.compile(r"\[[A-Z_]+_\d+\]")
-
-
 def find_unknown_placeholders(text: str, mapping: Mapping) -> list[str]:
-    """Return placeholder tokens present in text but missing from the mapping."""
-    return [tok for tok in _PLACEHOLDER_RE.findall(text) if tok not in mapping]
+    """Return exact or altered placeholder tokens missing from the mapping."""
+    keys = _mapping_keys(mapping)
+    unknown = []
+    for match in _TOLERANT_RE.finditer(text):
+        canonical = _canonical(match.group("label"), match.group("number"))
+        if canonical not in keys:
+            unknown.append(match.group(0))
+    return unknown

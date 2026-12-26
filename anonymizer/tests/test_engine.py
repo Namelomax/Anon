@@ -77,6 +77,24 @@ def test_unknown_placeholder_left_untouched_by_default():
     assert find_unknown_placeholders(text, {}) == ["[CITY_1]"]
 
 
+def test_tolerates_llm_altered_known_placeholders():
+    mapping = {"[PERSON_1]": "Иванов", "[PERSON_10]": "Петров"}
+    text = "[person_1], [PERSON_10, [Mr PERSON_1] и PERSON_10]."
+    assert deanonymize(text, mapping) == "Иванов, Петров, Иванов и Петров."
+
+
+def test_tolerant_restore_leaves_invented_placeholder_untouched():
+    mapping = {"[PERSON_1]": "Иванов"}
+    text = "[PERSON_1] и [person_2]"
+    assert deanonymize(text, mapping) == "Иванов и [person_2]"
+    assert find_unknown_placeholders(text, mapping) == ["[person_2]"]
+
+
+def test_tolerant_restore_does_not_expand_original_value_recursively():
+    mapping = {"[PERSON_1]": "неизвестный [ORG_1]", "[ORG_1]": "Ромашка"}
+    assert deanonymize("[PERSON_1]", mapping) == "неизвестный [ORG_1]"
+
+
 def test_no_pii_returns_text_unchanged():
     text = "Сегодня хорошая погода и ничего секретного."
     res = anonymize(text)

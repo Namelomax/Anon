@@ -105,6 +105,33 @@ export function createController({ storage, counterStorage = storage, hasPermiss
             break;
           case 'CHECK_CONNECTION':
             return api.checkConnection(await checkSettings(state.settings));
+          case 'WEB_MASK': {
+            if (state.activeJob) throw new Error('Дождитесь текущей обработки AnonAI.');
+            const text = requireText(message.text);
+            const settings = await checkSettings(state.settings);
+            const submitted = await api.submitJob(settings, text);
+            let result;
+            while (true) {
+              result = await api.pollJob(settings, submitted.jobId);
+              if (result.cancelled) throw new Error('Маскирование отменено.');
+              if (result.done) break;
+              await new Promise(resolve => setTimeout(resolve, 1500));
+            }
+            const counters = { ...((await counterStorage.get(COUNTER_KEY))[COUNTER_KEY] || {}) };
+            for (const existing of state.records) {
+              for (const token of Object.keys(existing.mapping)) {
+                const match = /^\[([A-Z_]+)_(\d+)\]$/.exec(token);
+                if (match) counters[match[1]] = Math.max(counters[match[1]] || 0, Number(match[2]));
+              }
+            }
+            const { tokenCounters, ...record } = createRecord(text, result, counters);
+            await counterStorage.set({ [COUNTER_KEY]: tokenCounters });
+            state.records.unshift(record);
+            state.selectedId = record.id;
+            if (state.records.length > MAX_RECORDS) state.records.length = MAX_RECORDS;
+            await write(state);
+            return { text: record.maskedText };
+          }
           case 'START_MASK': {
             if (state.activeJob) throw new Error('Обработка уже выполняется.');
             if (state.directDelivery) throw new Error('Дождитесь подстановки предыдущего результата.');

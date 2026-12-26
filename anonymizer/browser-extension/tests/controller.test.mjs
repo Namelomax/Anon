@@ -225,3 +225,16 @@ test('recovers a higher counter from retained session records', async () => {
   await send(c, 'START_MASK', { text: 'Ivan' });
   assert.equal((await send(c, 'POLL_JOB')).state.records[0].maskedText, '[PERSON_9]');
 });
+
+
+test('web mask completes a synchronous API job and restores through session mappings', async () => {
+  const { controller: c, setState, state } = setup();
+  setState({ settings, records: [] });
+  const result = await send(c, 'WEB_MASK', { text: 'Иван' });
+  assert.equal(result.text, '[PERSON_1]');
+  assert.equal(state().records[0].maskedText, '[PERSON_1]');
+  assert.deepEqual(await send(c, 'RESTORE_AUTO', { text: 'Ответ: [PERSON_1]' }), {
+    text: 'Ответ: Иван', unknown: [], restoredCount: 1,
+    edits: [{ start: 7, end: 17, text: 'Иван' }]
+  });
+});

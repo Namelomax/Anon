@@ -82,6 +82,16 @@ test('sitemap includes public pages and excludes duplicate and private routes', 
   assert.ok(urls.every(url => !/\/(welcome|account|billing|login|register)(\/|$)/.test(url)));
 });
 
+test('documented AI search bots can crawl public pages but not private routes', () => {
+  const robots = load('app/robots.ts', { '@/lib/site': site }).default();
+  const agents = ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'Kimi-SearchBot', 'Kimi-User'];
+  const rule = robots.rules.find(item => Array.isArray(item.userAgent));
+  assert.deepEqual(clean(rule.userAgent), agents);
+  assert.equal(rule.allow, '/');
+  assert.deepEqual(clean(rule.disallow), ['/api/', '/invite/']);
+  assert.equal(robots.sitemap, 'https://example.test/sitemap.xml');
+});
+
 test('public catalog queries only public plan fields, never account or payment data', async () => {
   let query;
   const sample = [{ code: 'synthetic-plan', priceKopecks: 12345, pagesPerMonth: 500 }];

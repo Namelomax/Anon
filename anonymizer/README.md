@@ -145,6 +145,20 @@ streamlit run anonymizer/app.py
 python anonymizer/anonymize_document.py doc.docx --gliner --corporate [--llm]
 ```
 
+Необязательный русскоязычный бэкенд `pii-guard` объединяет правила и модель
+`redmadrobot-rnd/rubert-base-pii-ner`. Он не входит в базовые зависимости:
+
+```bash
+pip install "pii-guard[ner] @ git+https://github.com/redmadrobot-rnd/pii-guard"
+python -m spacy download ru_core_news_sm
+python anonymizer/anonymize_document.py doc.docx --pii-guard
+```
+
+Из Python тот же бэкенд выбирается через
+`build_anonymizer(ner_backend="pii-guard")`. Восстановление принимает точные
+плейсхолдеры и распространённые изменения LLM: регистр, лишние пробелы, слово
+внутри скобок и потерянную скобку. Неизвестные плейсхолдеры остаются на месте.
+
 ## Тесты
 
 ```bash

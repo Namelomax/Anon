@@ -25,7 +25,9 @@ def main() -> None:
     parser.add_argument("--no-ner", action="store_true", help="Regex detectors only")
     parser.add_argument("--no-regex", action="store_true",
                         help="Disable regex detectors (e.g. GLiNER-only with --gliner)")
-    parser.add_argument("--gliner", action="store_true", help="Use GLiNER NER (else Natasha)")
+    ner_group = parser.add_mutually_exclusive_group()
+    ner_group.add_argument("--gliner", action="store_true", help="Use GLiNER NER (else Natasha)")
+    ner_group.add_argument("--pii-guard", action="store_true", help="Use Russian pii-guard NER")
     parser.add_argument(
         "--corporate",
         action="store_true",
@@ -55,7 +57,7 @@ def main() -> None:
         parser.error(f"File not found: {src}")
 
     print(f"Читаю {src.name} ...", file=sys.stderr)
-    ner_backend = "gliner" if args.gliner else "natasha"
+    ner_backend = "gliner" if args.gliner else "pii-guard" if args.pii_guard else "natasha"
     gliner_config = None
     if args.gliner:
         from anonymizer.gliner_ner import GLiNERConfig

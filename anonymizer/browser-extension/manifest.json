@@ -1,11 +1,24 @@
 {
   "manifest_version": 3,
   "name": "AnonAI — маскирование текста",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Маскирование выделенного текста через AnonAI и локальное восстановление по таблице соответствий.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting", "contextMenus", "sidePanel", "storage", "clipboardWrite", "alarms", "offscreen"],
   "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://www.chatgpt.com/*", "https://kimi.com/*", "https://www.kimi.com/*"],
+      "js": ["web-protocol.cjs", "web-page.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://chatgpt.com/*", "https://www.chatgpt.com/*", "https://kimi.com/*", "https://www.kimi.com/*"],
+      "js": ["web-bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": { "default_title": "Открыть AnonAI" },
   "side_panel": { "default_path": "panel.html" },

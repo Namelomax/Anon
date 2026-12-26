@@ -1,18 +1,68 @@
 :root {
-  /* Единая тёмная тема в стиле лендинга: глубокий тёмно-синий фон и мятный
-     акцент (см. app/landing.module.css). Все страницы — кабинет, оплата,
-     документы разработчика, правовые — используют эти же токены. */
+  /* Фирменные цвета */
   --bg: #09111e;
-  --panel: #101d2b;
-  --panel-2: #152a3d;
-  --border: #2a4256;
-  --text: #eef4ff;
-  --muted: #9baac2;
   --accent: #8be9d4;
+  --accent-hover: #a8f0e0;
+  --accent-pressed: #6fdcc4;
   --accent-2: #86e8d6;
+
+  /* Tinted neutrals: тёмно-синяя палитра с одним оттенком */
+  --ink-1: #f0f5ff;
+  --ink-2: #9fb3c7;
+  --ink-3: #6d849c;
+  --surface-0: #09111e;
+  --surface-1: #0d1724;
+  --surface-2: #131f2e;
+  --surface-3: #1a2a3d;
+  --hairline: #243c52;
+  --hairline-subtle: #1a2f42;
+
+  /* Legacy aliases — сохраняют совместимость с существующими компонентами */
+  --panel: var(--surface-1);
+  --panel-2: var(--surface-2);
+  --panel-3: var(--surface-3);
+  --border: var(--hairline);
+  --border-subtle: var(--hairline-subtle);
+  --text: var(--ink-1);
+  --text-secondary: var(--ink-2);
+  --text-tertiary: var(--ink-3);
+  --muted: var(--ink-2);
+
+  /* Состояния */
   --danger: #ff8080;
-  --warn: #ffd166;
+  --danger-bg: rgba(255, 107, 107, 0.10);
+  --warn: #f2c94c;
+  --warn-bg: rgba(242, 201, 76, 0.10);
+
+  /* Радиусы: 8 controls / 12 cards */
+  --radius-sm: 6px;
+  --radius-control: 8px;
   --radius: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* Типографика */
+  --text-base: 16px;
+  --text-sm: 14px;
+  --text-xs: 13px;
+  --text-2xs: 12px;
+
+  /* Ритм 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-16: 64px;
+
+  /* Переходы */
+  --transition-fast: 120ms ease-out;
+  --transition-base: 160ms ease-out;
+  --transition-slow: 220ms ease-out;
 }
 
 * {
@@ -38,12 +88,33 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Каркас страницы: выдвижное меню слева, содержимое справа. Меню держит
-   режимы работы и настройки — туда же добавляются будущие пункты. */
+/* Единые интерактивные переходы: явные свойства, без all. */
+a,
+button,
+input,
+select,
+textarea {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+  transition-duration: var(--transition-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Каркас страницы: выдвижное меню слева, содержимое справа. */
 .shell {
   display: flex;
   align-items: flex-start;
@@ -53,23 +124,21 @@ body {
 .sidebar {
   position: sticky;
   top: 0;
-  flex: 0 0 272px;
-  width: 272px;
+  flex: 0 0 256px;
+  width: 256px;
   height: 100vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 18px 14px;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
   background: var(--panel);
   border-right: 1px solid var(--border);
-  transition: margin-left 0.2s ease;
+  transition: margin-left var(--transition-slow);
 }
 
-/* Закрытое меню уезжает влево собственной шириной — содержимое занимает
-   освободившееся место. */
 .shell.menu-closed .sidebar {
-  margin-left: -272px;
+  margin-left: -256px;
 }
 
 .main {
@@ -80,33 +149,37 @@ body {
 .sidebar-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 4px;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  min-height: 36px;
 }
 
 .sidebar-title {
+  font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-/* Кнопка-иконка без рамки: сворачивание/разворачивание меню. */
 .icon-btn {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
   background: transparent;
-  border: none;
-  color: var(--muted);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: 6px;
-  border-radius: 8px;
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
   flex-shrink: 0;
 }
 
 .icon-btn:hover {
   background: var(--panel-2);
   color: var(--text);
+  border-color: var(--border);
 }
 
 .sidebar-section {
@@ -116,32 +189,29 @@ body {
 }
 
 .sidebar-label {
-  color: var(--muted);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0 6px 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: 0 var(--space-2) var(--space-1);
 }
 
-/* Заголовок сворачиваемой секции меню: тот же вид, что у .sidebar-label,
-   плюс шеврон справа. */
 .sidebar-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
+  min-height: 32px;
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
   font-family: inherit;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 500;
   text-align: left;
-  padding: 4px 6px;
-  border-radius: 8px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
 }
 
 .sidebar-toggle:hover {
@@ -150,7 +220,7 @@ body {
 }
 
 .chevron {
-  transition: transform 0.15s;
+  transition: transform var(--transition-fast);
   flex-shrink: 0;
 }
 
@@ -158,29 +228,26 @@ body {
   transform: rotate(180deg);
 }
 
-/* Группа списка форматов в меню: подпись и перечисление расширений. */
 .format-group {
-  padding: 4px 8px 8px;
+  padding: var(--space-1) var(--space-2) var(--space-2);
 }
 
 .format-group b {
   display: block;
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   margin-bottom: 2px;
 }
 
-/* Остаток квоты в подвале меню — пункт, но не навигация: приглушён. */
 .quota-mini {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 
-/* Шкала израсходованной квоты в личном кабинете. */
 .meter {
-  height: 10px;
-  border-radius: 999px;
+  height: 8px;
+  border-radius: var(--radius-pill);
   background: var(--panel-2);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -189,36 +256,35 @@ body {
 .meter-fill {
   height: 100%;
   background: var(--accent);
-  transition: width 0.3s ease;
+  transition: width var(--transition-slow);
 }
 
 .meter-fill.over {
   background: var(--danger);
 }
 
-/* Метка «есть что восстанавливать» на пункте «Деанонимизация». */
 .nav-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   margin-left: auto;
   border-radius: 50%;
-  background: var(--accent-2);
+  background: var(--accent);
   flex-shrink: 0;
 }
 
-/* Пункт меню — и ссылка, и кнопка, и строка с галочкой выглядят одинаково. */
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
+  min-height: 36px;
   width: 100%;
   text-align: left;
   background: transparent;
   border: none;
-  border-radius: 9px;
-  padding: 9px 10px;
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-family: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -235,7 +301,7 @@ body {
 }
 
 .nav-check {
-  color: var(--muted);
+  color: var(--text-secondary);
   font-weight: 400;
 }
 
@@ -255,28 +321,26 @@ body {
 
 .sidebar-foot {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-/* Затемнение видно только на узком экране (см. медиазапрос ниже). */
 .backdrop {
   display: none;
 }
 
-/* Кнопка «показать меню» стоит в углу ОКНА и нужна, только когда меню
-   закрыто: рядом с заголовком она уезжала от края вместе с колонкой. */
 .menu-open-btn {
   position: fixed;
-  top: 14px;
-  left: 14px;
+  top: var(--space-3);
+  left: var(--space-3);
   z-index: 25;
   margin-left: 0;
   background: var(--panel);
   border: 1px solid var(--border);
+  border-radius: var(--radius-control);
 }
 
 .shell:not(.menu-closed) .menu-open-btn {
@@ -286,7 +350,7 @@ body {
 .wrap {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 32px 28px 80px;
+  padding: var(--space-6) var(--space-5) 80px;
 }
 
 @media (max-width: 900px) {
@@ -298,7 +362,7 @@ body {
     top: 0;
     margin-left: 0;
     transform: translateX(0);
-    transition: transform 0.2s ease;
+    transition: transform var(--transition-slow);
   }
 
   .shell.menu-closed .sidebar {
@@ -315,14 +379,10 @@ body {
   }
 
   .wrap {
-    padding: 24px 16px 64px;
+    padding: var(--space-5) var(--space-4) var(--space-16);
   }
 }
 
-/* Ширину колонки задаёт .wrap, но сплошной текст в 1440px читать нельзя —
-   строка уезжает от глаза. Поэтому абзацы (пояснения, примечания) держим в
-   комфортной мере, а таблицы, превью и раскладки кнопок занимают всю
-   доступную ширину: именно им пустые поля по бокам и мешали. */
 .card p {
   max-width: 96ch;
 }
@@ -330,44 +390,44 @@ body {
 header h1 {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 4px;
-  font-size: 26px;
-  letter-spacing: -0.01em;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 header p {
-  margin: 0 0 24px;
-  color: var(--muted);
+  margin: 0 0 var(--space-5);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
 }
 
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 20px;
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .card h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 700;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .card h3 {
-  color: #f5f5f5;
-  font-weight: 700;
+  color: var(--text);
+  font-weight: 600;
+  font-size: var(--text-sm);
 }
 
-/* Иконки (lucide-react) рядом с текстом выравниваются флексом контейнера, а
-   не вертикальным сдвигом: так они держат базовую линию при любом размере
-   шрифта. .inline-icon — для иконки ВНУТРИ абзаца, где флекс сломал бы
-   перенос строк. */
 .inline-icon {
   vertical-align: -3px;
   margin-right: 6px;
@@ -375,13 +435,13 @@ header p {
 }
 
 .drop {
-  border: 2px dashed var(--border);
-  border-radius: var(--radius);
-  padding: 28px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-6);
   text-align: center;
-  color: var(--muted);
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition-property: border-color, background-color;
 }
 
 .drop:hover,
@@ -392,29 +452,31 @@ header p {
 
 .drop strong {
   color: var(--text);
+  font-weight: 500;
 }
 
 .file-name {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: var(--space-3);
   color: var(--accent-2);
   font-weight: 600;
   word-break: break-all;
+  font-size: var(--text-sm);
 }
 
 .stage {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 7px 14px;
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
   user-select: none;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 
 .stage input {
@@ -425,54 +487,60 @@ button.primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   background: var(--accent);
   color: #092321;
-  border: none;
-  border-radius: 10px;
-  padding: 12px 22px;
-  font-size: 15px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+  padding: 10px 18px;
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
 }
 
 button.primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 button.primary:not(:disabled):hover {
-  background: #b1f6e7;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.primary:not(:disabled):active {
+  background: var(--accent-pressed);
+  border-color: var(--accent-pressed);
 }
 
 .shell :focus-visible,
 .field input:focus-visible,
 .consent input:focus-visible,
-.legal-page :focus-visible {
+.legal-page :focus-visible,
+.card input:focus-visible,
+.card select:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 button.primary.big,
 .ghost.big {
-  padding: 14px 32px;
-  font-size: 16px;
-  border-radius: 12px;
+  padding: 12px 28px;
+  font-size: var(--text-base);
+  border-radius: var(--radius-control);
 }
 
 .ghost.big:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* Главное действие стоит само по себе, по центру колонки: карточка вокруг
-   него ничего не группировала, только добавляла рамку. */
 .run {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin: 26px 0;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
 }
 
 .run .error,
@@ -480,87 +548,88 @@ button.primary.big,
   max-width: 640px;
 }
 
-/* Селектор ".ghost" (а не "button.ghost") — стиль используется и на <button>
-   (скачивание/действия), и на <a> (навигация "Войти"/"Регистрация" в шапке,
-   см. app/page.tsx): свойства text-decoration/display как раз под ссылку. */
 .ghost {
   background: var(--panel-2);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 16px;
-  font-size: 14px;
+  border-radius: var(--radius-control);
+  padding: 8px 14px;
+  font-size: var(--text-sm);
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .ghost:hover {
   border-color: var(--accent);
+  background: var(--panel-3);
 }
 
 .row {
   display: flex;
-  gap: 12px;
+  gap: var(--space-2);
   flex-wrap: wrap;
   align-items: center;
 }
 
 .metrics {
   display: flex;
-  gap: 14px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .metric {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-4);
   min-width: 120px;
 }
 
 .metric .v {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .metric .k {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  margin-top: 2px;
 }
 
 pre.preview {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
   max-height: 500px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 13px;
+  font-size: var(--text-xs);
+  line-height: 1.6;
   margin: 0;
 }
 
 table.map {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 
 table.map th,
 table.map td {
   text-align: left;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
 
 table.map th {
-  color: var(--muted);
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
@@ -572,36 +641,32 @@ table.map code {
   display: inline-block;
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 1px 7px;
-  font-size: 12px;
-  color: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
 }
 
 .error {
-  background: rgba(255, 107, 107, 0.12);
+  background: var(--danger-bg);
   border: 1px solid var(--danger);
   color: #ffd5d5;
-  border-radius: 10px;
-  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  padding: var(--space-3) var(--space-4);
 }
 
-/* Комбинируется с .card (структура: паддинги, отступы, .card h2) — здесь
-   переопределяются только цвета, по тому же принципу «прозрачный оттенок +
-   сплошная рамка + светлый текст», что и у .error выше. */
 .warn-card {
-  background: rgba(255, 204, 77, 0.12);
+  background: var(--warn-bg);
   border-color: var(--warn);
   color: var(--text);
 }
 
 .note {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.55;
 }
 
-/* Вращаем саму иконку LoaderCircle (lucide-react), а не рисуем круг
-   бордерами, как было до перехода на иконки. */
 .spin {
   animation: spin 0.8s linear infinite;
   flex-shrink: 0;
@@ -618,18 +683,17 @@ table.map code {
   overflow: auto;
 }
 
-/* Формы логина/регистрации (app/(auth)/login, app/(auth)/register) — те же
-   переменные темы, что и везде в приложении (тёмная тема, см. :root выше). */
 .field {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .field label {
-  font-size: 13px;
-  color: var(--muted);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .field input[type="email"],
@@ -637,10 +701,10 @@ table.map code {
 .field input[type="text"] {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   padding: 10px 12px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--text-base);
   font-family: inherit;
 }
 
@@ -649,16 +713,15 @@ table.map code {
   border-color: var(--accent);
 }
 
-/* Поля формы приглашения в кабинете — тот же вид, что у .field input. */
 .card input[type="email"],
 .card input[type="text"],
 .card select {
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   padding: 9px 12px;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-family: inherit;
 }
 
@@ -671,10 +734,10 @@ table.map code {
 .consent {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 16px;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
   cursor: pointer;
 }
 
@@ -688,9 +751,9 @@ table.map code {
 }
 
 .auth-links {
-  margin-top: 16px;
-  font-size: 13px;
-  color: var(--muted);
+  margin-top: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
 .auth-links a {
@@ -698,24 +761,22 @@ table.map code {
 }
 
 
-/* Подвал служебных страниц и раздел «Правовая информация» (app/legal,
-   app/_components/SiteFooter.tsx). На главном экране подвала нет — там
-   ссылки на документы внизу бокового меню (.sidebar-legal). */
+/* Подвал служебных страниц и раздел «Правовая информация». */
 .site-footer {
-  margin-top: 40px;
-  padding: 20px 0 8px;
+  margin-top: var(--space-8);
+  padding: var(--space-4) 0 var(--space-2);
   border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: var(--text-2xs);
   text-align: center;
 }
 
 .site-footer p {
-  margin: 4px 0;
+  margin: var(--space-1) 0;
 }
 
 .site-footer a {
-  color: var(--muted);
+  color: var(--text-secondary);
 }
 
 .site-footer a:hover {
@@ -727,20 +788,20 @@ table.map code {
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px 18px;
-  margin-bottom: 10px;
-  font-size: 13px;
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
 }
 
 .sidebar-legal {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  padding: 8px 10px 0;
-  font-size: 12px;
+  padding: var(--space-2) var(--space-2) 0;
+  font-size: var(--text-2xs);
 }
 
 .sidebar-legal a {
-  color: var(--muted);
+  color: var(--text-secondary);
   text-decoration: none;
 }
 
@@ -752,31 +813,31 @@ table.map code {
 .legal-page {
   max-width: 860px;
   margin: 0 auto;
-  padding: 20px 28px 32px;
+  padding: var(--space-4) var(--space-5) var(--space-6);
 }
 
 .legal-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
-  margin-bottom: 24px;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
   border-bottom: 1px solid var(--border);
 }
 
 .legal-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   color: var(--text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .legal-top-link {
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 
 .legal-top-nav {
@@ -794,8 +855,10 @@ table.map code {
 }
 
 .legal-title {
-  margin: 0 0 20px;
-  font-size: 26px;
+  margin: 0 0 var(--space-4);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .legal-card h2 a {
@@ -817,11 +880,11 @@ table.map code {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 6px 16px;
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
 }
 
 .legal-dl dt {
-  color: var(--muted);
+  color: var(--text-secondary);
 }
 
 .legal-dl dd {
@@ -831,8 +894,8 @@ table.map code {
 .legal-download {
   display: flex;
   justify-content: flex-end;
-  margin: 0 0 8px;
-  font-size: 13px;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
 }
 
 .legal-download a {
@@ -847,8 +910,9 @@ table.map code {
 
 .legal-doc h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--text-base);
   text-align: center;
+  font-weight: 600;
 }
 
 .legal-doc .doc-subtitle {
@@ -861,14 +925,15 @@ table.map code {
 .legal-doc h1 + .doc-subtitle + p {
   margin: 6px 0 28px;
   text-align: center;
-  color: var(--muted);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 
 .legal-doc h2 {
   margin: 28px 0 10px;
-  font-size: 17px;
+  font-size: var(--text-sm);
   scroll-margin-top: 16px;
+  font-weight: 600;
 }
 
 .legal-doc p {
@@ -877,14 +942,14 @@ table.map code {
 
 .legal-doc .clause {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   scroll-margin-top: 16px;
 }
 
 .legal-doc .clause-num {
   flex: 0 0 auto;
   min-width: 3.2em;
-  color: var(--muted);
+  color: var(--text-secondary);
 }
 
 .legal-doc ul {
@@ -898,13 +963,13 @@ table.map code {
 
 .table-wrap {
   overflow-x: auto;
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
 }
 
 .legal-doc table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 
 .legal-doc th,
@@ -921,7 +986,7 @@ table.map code {
 
 @media (max-width: 900px) {
   .legal-page {
-    padding: 16px 16px 24px;
+    padding: var(--space-3) var(--space-4) var(--space-5);
   }
 
   .legal-doc .clause {

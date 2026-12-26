@@ -224,6 +224,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     );
     return true;
   }
+  if (['WEB_MASK', 'WEB_RESTORE'].includes(message?.type)) {
+    let host = '';
+    try { host = new URL(sender.url).hostname.toLowerCase(); } catch { return false; }
+    if (sender.id !== chrome.runtime.id || !['chatgpt.com', 'www.chatgpt.com', 'kimi.com', 'www.kimi.com'].includes(host) || typeof message.text !== 'string') return false;
+    const action = message.type === 'WEB_MASK' ? { type: 'WEB_MASK', text: message.text } : { type: 'RESTORE_AUTO', text: message.text };
+    controller.dispatch(action).then(
+      result => sendResponse({ ok: true, text: result.text }),
+      error => sendResponse({ ok: false, error: error.message || 'Не удалось обработать сообщение.' })
+    );
+    return true;
+  }
   // Other content-script messages must never access state, keys or start network requests.
   if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL('panel.html')) return false;
   if (!message || typeof message.type !== 'string') return false;
